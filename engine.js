@@ -12,7 +12,8 @@ function solve(th,dps,winds){
   const ordered=[...middle.filter(isTH),...middle.filter(r=>!isTH(r))];
   const assign={},used=new Set();
   for(const r of ordered){
-    const l=order(r).find(k=>(isTH(r)?'AD':'BC').includes(k)&&!used.has(k)&&buff[anchors[k]]!==buff[r]);
+    const eligible=order(r).filter(k=>!used.has(k)&&buff[anchors[k]]!==buff[r]);
+    const l=eligible.find(k=>isTH(anchors[k])===isTH(r))||eligible[0];
     if(!l)return null;
     assign[r]=l;used.add(l);
   }
