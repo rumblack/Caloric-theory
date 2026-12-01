@@ -1,4 +1,4 @@
-# P12S V1.0.18
+# P12S V1.0.19
 
 移除點名情境與最後分攤選單；新情境從既有144種教學情境隨機抽取，AC/BD 隨機；重試保留原情境與分支。其他機制不變。
 
@@ -29,3 +29,6 @@
 回報圖推定 ST/D3 預備火、H1/D2 風：D2→A 配 D4；若依圖中 H1→C、H2→D 為已占位，D1→B、D2→A。現行完整方向規則則 H1→C、H2→B、D1→D、D2→A，H2 的優先規則尚待確認。NPC 仍預先計算，不因玩家走位改變路線。
 
 其餘地圖、顯示、操作、NPC 延遲、時間軸及教學估值不變。執行 node test.js 測試。單檔可直接開啟；部署請覆蓋 index.html、style.css、config.js、engine.js、game.js。
+
+
+V1.0.19：移除畫面中央 WASD 觸控按鈕；PLAYER STATUS 與 RESULT / EVENT LOG 從右欄移至主場地下方。
