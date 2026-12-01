@@ -48,3 +48,5 @@ assert.equal(new Set(E.cases().map(s=>s.th+"/"+s.dps)).size,16);
 assert.equal(E.solve("MT","D2",["H1","D1"]).assign.H2,"D");
 
 const counts={};for(const s of E.cases()){assert.equal(new Set(s.middle.map(r=>s.buff[r])).size,2);assert.equal(new Set(Object.values(s.anchors).map(r=>s.buff[r])).size,2);const k=s.th+"/"+s.dps;counts[k]=(counts[k]||0)+1;}assert.equal(Object.keys(counts).length,16);assert.ok(Object.values(counts).every(n=>n===8));console.log("128/128 mixed inner/outer; 16/16 equally sized opening groups");
+
+for(const [pre,mate] of [[C.demoInitial,C.demoInitialMate],[C.practiceNpcDelay.initial,C.practiceNpcDelay.initialMate]]){assert.ok(pre<mate);assert.ok(mate-pre>4/C.speed);assert.ok(mate+4/C.speed<C.phaseSeconds[0]);}console.log('Opening delay order and arrival window passed (demo / practice)');
