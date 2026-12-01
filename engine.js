@@ -13,7 +13,9 @@ function solve(th,dps,winds){
   const assign={},used=new Set();
   for(const r of ordered){
     const eligible=order(r).filter(k=>!used.has(k)&&buff[anchors[k]]!==buff[r]);
-    const l=eligible.find(k=>isTH(anchors[k])===isTH(r))||eligible[0];
+    const preferred=eligible.filter(k=>isTH(anchors[k])===isTH(r));
+    const pool=preferred.length?preferred:eligible;
+    const l=pool.find(k=>mt.includes(anchors[k])===mt.includes(r))||pool[0];
     if(!l)return null;
     assign[r]=l;used.add(l);
   }
