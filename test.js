@@ -5,7 +5,7 @@ let n=0;const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const heat=dist=>dist<C.heatFirst?0:1+Math.floor((dist-C.heatFirst)/C.heatDistance);
 const ex=E.solve('MT','D2',['D1','H2']);
 assert.ok(E.validSecondFire(ex.assign,ex.buff,ex.anchors));
-assert.equal(heat(1.99),0);assert.equal(heat(2),1);assert.equal(heat(9.99),1);assert.equal(heat(10),2);assert.equal(heat(18),3);assert.equal(E.cases().length,144);
+assert.equal(heat(1.99),0);assert.equal(heat(2),1);assert.equal(heat(9.99),1);assert.equal(heat(10),2);assert.equal(heat(18),3);assert.equal(E.cases().length,128);
 for(const s of E.cases()){
   assert.equal(s.middle.length,4);
   const used=new Set();
@@ -33,7 +33,7 @@ for(const s of E.cases()){
     for(const l of 'BD') assert.equal(E.roles.filter(r=>s.buff[r]==='fire'&&E.finalSpot(s.spot[r],branch)===l).length,2);
   }
 }
-console.log(`${n}/288 valid configuration × final branch checks passed; second fire always 1TH+1D`);
+console.log(`${n}/256 valid configuration × final branch checks passed; second fire always 1TH+1D`);
 
 assert.deepEqual(E.solve('MT','D2',['D1','H2']).assign,{H1:'D',H2:'C',D3:'A',D4:'B'});
 const report=E.solve('ST','D3',['H1','D2']);assert.equal(report.assign.D2,'A');assert.equal(report.anchors.A,'D4');
@@ -41,8 +41,10 @@ assert.deepEqual(report.assign,{H1:'C',H2:'D',D1:'B',D2:'A'});
 // Given the two healer destinations reported by the player, the remaining DPS still select by full direction.
 const used=new Set(['C','D']);for(const r of ['D1','D2']){const l=E.order(r).find(l=>!used.has(l)&&report.buff[report.anchors[l]]!==report.buff[r]);assert.equal(l,r==='D1'?'B':'A');used.add(l);}
 for(const r of E.roles)for(const kind of ['pre','mate','brain','wind','fire'])assert.ok(E.cases().some(s=>kind==='pre'?[s.th,s.dps].includes(r):kind==='mate'?[s.anchors.A,s.anchors.C].includes(r):s.middle.includes(r)&&(kind==='brain'||s.buff[r]===kind)));
-console.log('144/144 role-priority direction assignments; all role scenario filters nonempty');
+console.log('128/128 role-priority direction assignments; all role scenario filters nonempty');
 
 for(const s of E.cases()){assert.ok(E.isTH(s.th));assert.ok(!E.isTH(s.dps));assert.equal(s.buff[s.th],"wind");assert.equal(s.buff[s.dps],"wind");}
 assert.equal(new Set(E.cases().map(s=>s.th+"/"+s.dps)).size,16);
 assert.equal(E.solve("MT","D2",["H1","D1"]).assign.H2,"D");
+
+const counts={};for(const s of E.cases()){assert.equal(new Set(s.middle.map(r=>s.buff[r])).size,2);assert.equal(new Set(Object.values(s.anchors).map(r=>s.buff[r])).size,2);const k=s.th+"/"+s.dps;counts[k]=(counts[k]||0)+1;}assert.equal(Object.keys(counts).length,16);assert.ok(Object.values(counts).every(n=>n===8));console.log("128/128 mixed inner/outer; 16/16 equally sized opening groups");

@@ -23,7 +23,7 @@ function solve(th,dps,winds){
   const spot={...Object.fromEntries(Object.entries(anchors).map(([k,r])=>[r,k])),...assign};
   return {th,dps,anchors,middle,buff,assign,spot};
 }
-function cases(){const out=[];for(const th of roles.slice(0,4))for(const dps of roles.slice(4)){const rest=roles.filter(r=>r!==th&&r!==dps);for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length;j++){const s=solve(th,dps,[rest[i],rest[j]]);if(s)out.push(s);}}return out;}
+function cases(){const out=[];for(const th of roles.slice(0,4))for(const dps of roles.slice(4)){const rest=roles.filter(r=>r!==th&&r!==dps);for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length;j++){const s=solve(th,dps,[rest[i],rest[j]]);if(s&&new Set(s.middle.map(r=>s.buff[r])).size>1&&new Set(Object.values(s.anchors).map(r=>s.buff[r])).size>1)out.push(s);}}return out;}
 function finalSpot(l,branch){return l==='A'?(branch==='AC'?'B':'D'):l==='C'?(branch==='AC'?'D':'B'):l;}
 root.Caloric={roles,mt,pairs,isTH,order,solve,cases,finalSpot,validSecondFire};if(typeof module!=='undefined')module.exports=root.Caloric;
 })(typeof window!=='undefined'?window:globalThis);
