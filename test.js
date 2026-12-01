@@ -21,19 +21,20 @@ for(const s of E.cases()){
     const hit=E.roles.filter(q=>d(C.markers[l],s.middle.includes(q)?C.origin:C.markers[s.spot[q]])<=C.initialRadius);
     assert.equal(hit.length,5);assert.ok(s.middle.every(q=>hit.includes(q)));
   }
-  for(const branch of ['AC','BD']){
+  for(const picks of E.finalOptions(s)){
     n++;
-    const picks=E.roles.filter(r=>s.buff[r]==='fire' && branch.includes(s.spot[r]));
     assert.equal(picks.length,2);
     assert.ok(E.isTH(picks[0])!==E.isTH(picks[1]));
     for(const r of E.roles){
-      const l=s.spot[r],w=s.buff[r]==='wind',dist=(s.middle.includes(r)?d(C.origin,C.markers[l]):0)+(w?d(C.markers[l],C.outer[l]):d(C.markers[l],C.markers[E.finalSpot(l,branch)]));
+      const l=s.spot[r],w=s.buff[r]==='wind',dist=(s.middle.includes(r)?d(C.origin,C.markers[l]):0)+(w?d(C.markers[l],C.outer[l]):d(C.markers[l],C.markers[E.finalSpot(l,s,picks)]));
       assert.ok(3+heat(dist)<5);
     }
-    for(const l of 'BD') assert.equal(E.roles.filter(r=>s.buff[r]==='fire'&&E.finalSpot(s.spot[r],branch)===l).length,2);
+    for(const l of 'BD'){const rs=E.roles.filter(r=>s.buff[r]==='fire'&&E.finalSpot(s.spot[r],s,picks)===l);assert.equal(rs.length,2);assert.equal(rs.filter(r=>picks.includes(r)).length,1);}
+    for(const l of 'AC'){const cw=l==='A'?'B':'D';const active=k=>picks.some(r=>s.spot[r]===k);assert.equal(E.finalSpot(l,s,picks),active(l)!==active(cw)?cw:(l==='A'?'D':'B'));}
+    for(const r of E.roles.filter(r=>s.buff[r]==='wind'))for(const q of E.roles.filter(r=>s.buff[r]==='fire'))assert.ok(d(C.outer[s.spot[r]],C.markers[E.finalSpot(s.spot[q],s,picks)])>=C.windRadius);
   }
 }
-console.log(`${n}/256 valid configuration × final branch checks passed; second fire always 1TH+1D`);
+console.log(`${n}/512 valid configuration × random final fire checks passed; second fire always 1TH+1D`);
 
 assert.deepEqual(E.solve('MT','D2',['D1','H2']).assign,{H1:'D',H2:'C',D3:'A',D4:'B'});
 const report=E.solve('ST','D3',['H1','D2']);assert.equal(report.assign.D2,'A');assert.equal(report.anchors.A,'D4');
@@ -50,3 +51,5 @@ assert.equal(E.solve("MT","D2",["H1","D1"]).assign.H2,"D");
 const counts={};for(const s of E.cases()){assert.equal(new Set(s.middle.map(r=>s.buff[r])).size,2);assert.equal(new Set(Object.values(s.anchors).map(r=>s.buff[r])).size,2);const k=s.th+"/"+s.dps;counts[k]=(counts[k]||0)+1;}assert.equal(Object.keys(counts).length,16);assert.ok(Object.values(counts).every(n=>n===8));console.log("128/128 mixed inner/outer; 16/16 equally sized opening groups");
 
 for(const [pre,mate] of [[C.demoInitial,C.demoInitialMate],[C.practiceNpcDelay.initial,C.practiceNpcDelay.initialMate]]){assert.ok(pre<mate);assert.ok(mate-pre>4/C.speed);assert.ok(mate+4/C.speed<C.phaseSeconds[0]);}console.log('Opening delay order and arrival window passed (demo / practice)');
+
+assert.equal(n,512);console.log("512/512 clockwise priority, one marked + one unmarked per stack, wind separation passed");
