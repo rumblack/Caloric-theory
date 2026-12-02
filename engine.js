@@ -6,8 +6,10 @@ function validSecondFire(assign,buff,anchors){
 }
 function finalOptions(s){
   const fire=roles.filter(r=>s.buff[r]==='fire');
-  return fire.filter(isTH).flatMap(th=>fire.filter(r=>!isTH(r)).map(dd=>[th,dd]));
+  return fire.flatMap((r,i)=>fire.slice(i+1).map(q=>[r,q]));
 }
+// Cumulative movement since heat activation; first threshold 2, then every 8 yalms.
+function movementHeat(distance,first,step){return distance+1e-8<first?0:1+Math.floor((distance-first+1e-8)/step);}
 function finalSpot(l,s,picks){
   if(l==='B'||l==='D')return l;
   const active=k=>picks.some(r=>s.spot[r]===k);
@@ -33,5 +35,5 @@ function solve(th,dps,winds){
   return {th,dps,anchors,middle,buff,assign,spot};
 }
 function cases(){const out=[];for(const th of roles.slice(0,4))for(const dps of roles.slice(4)){const rest=roles.filter(r=>r!==th&&r!==dps);for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length;j++){const s=solve(th,dps,[rest[i],rest[j]]);if(s&&new Set(s.middle.map(r=>s.buff[r])).size>1&&new Set(Object.values(s.anchors).map(r=>s.buff[r])).size>1)out.push(s);}}return out;}
-root.Caloric={roles,mt,pairs,isTH,order,solve,cases,finalSpot,finalOptions,validSecondFire};if(typeof module!=='undefined')module.exports=root.Caloric;
+root.Caloric={roles,mt,pairs,isTH,order,solve,cases,finalSpot,finalOptions,validSecondFire,movementHeat};if(typeof module!=='undefined')module.exports=root.Caloric;
 })(typeof window!=='undefined'?window:globalThis);

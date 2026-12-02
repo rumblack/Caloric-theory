@@ -24,7 +24,7 @@ for(const s of E.cases()){
   for(const picks of E.finalOptions(s)){
     n++;
     assert.equal(picks.length,2);
-    assert.ok(E.isTH(picks[0])!==E.isTH(picks[1]));
+    assert.equal(new Set(picks).size,2);assert.ok(picks.every(r=>s.buff[r]==='fire'));
     for(const r of E.roles){
       const l=s.spot[r],w=s.buff[r]==='wind',dist=(s.middle.includes(r)?d(C.origin,C.markers[l]):0)+(w?d(C.markers[l],C.outer[l]):d(C.markers[l],C.markers[E.finalSpot(l,s,picks)]));
       assert.ok(3+heat(dist)<5);
@@ -34,7 +34,7 @@ for(const s of E.cases()){
     for(const r of E.roles.filter(r=>s.buff[r]==='wind'))for(const q of E.roles.filter(r=>s.buff[r]==='fire'))assert.ok(d(C.outer[s.spot[r]],C.markers[E.finalSpot(s.spot[q],s,picks)])>=C.windRadius);
   }
 }
-console.log(`${n}/512 valid configuration × random final fire checks passed; second fire always 1TH+1D`);
+console.log(`${n}/768 valid configuration × random final fire checks passed; second fire unrestricted`);
 
 assert.deepEqual(E.solve('MT','D2',['D1','H2']).assign,{H1:'D',H2:'C',D3:'A',D4:'B'});
 const report=E.solve('ST','D3',['H1','D2']);assert.equal(report.assign.D2,'A');assert.equal(report.anchors.A,'D4');
@@ -52,4 +52,7 @@ const counts={};for(const s of E.cases()){assert.equal(new Set(s.middle.map(r=>s
 
 for(const [pre,mate] of [[C.demoInitial,C.demoInitialMate],[C.practiceNpcDelay.initial,C.practiceNpcDelay.initialMate]]){assert.ok(pre<mate);assert.ok(mate-pre>4/C.speed);assert.ok(mate+4/C.speed<C.phaseSeconds[0]);}console.log('Opening delay order and arrival window passed (demo / practice)');
 
-assert.equal(n,512);console.log("512/512 clockwise priority, one marked + one unmarked per stack, wind separation passed");
+assert.equal(n,768);console.log("768/768 clockwise priority, one marked + one unmarked per stack, wind separation passed");
+
+const patterns={};let cwCount=0,ccwCount=0;for(const s of E.cases()){const options=E.finalOptions(s);assert.equal(options.length,6);assert.equal(new Set(options.map(p=>p.join(','))).size,6);for(const picks of options){const k=picks.map(r=>s.spot[r]).sort().join('');patterns[k]=(patterns[k]||0)+1;if(E.finalSpot('A',s,picks)==='B')cwCount++;else ccwCount++;}}assert.deepEqual(Object.keys(patterns).sort(),['AB','AC','AD','BC','BD','CD']);assert.ok(Object.values(patterns).every(n=>n===128));assert.equal(cwCount,512);assert.equal(ccwCount,256);console.log('Final patterns',patterns,'CW',cwCount,'CCW',ccwCount);
+for(const [d,h] of [[0,0],[1.999,0],[2,1],[2.001,1],[9.999,1],[10,2],[17.999,2],[18,3],[26,4]])assert.equal(E.movementHeat(d,C.heatFirst,C.heatDistance),h);console.log('Immediate cumulative movement heat threshold checks passed');
