@@ -9,7 +9,7 @@ assert.equal(heat(1.99),0);assert.equal(heat(2),1);assert.equal(heat(9.99),1);as
 for(const s of E.cases()){
   assert.equal(s.middle.length,4);
   const used=new Set();
-  for(const r of s.middle){const eligible=E.order(r).filter(l=>!used.has(l)&&s.buff[s.anchors[l]]!==s.buff[r]);const rank=l=>2*Number(E.isTH(s.anchors[l])!==E.isTH(r))+Number(E.mt.includes(s.anchors[l])!==E.mt.includes(r));const expected=eligible.slice().sort((a,b)=>rank(a)-rank(b))[0];assert.equal(s.assign[r],expected);used.add(expected);}
+  for(const r of s.middle){const eligible=E.order(r).filter(l=>!used.has(l)&&s.buff[s.anchors[l]]!==s.buff[r]);const expected=eligible[0];assert.equal(s.assign[r],expected);used.add(expected);}
   assert.equal(new Set([s.assign[s.middle.filter(E.isTH)[0]],s.assign[s.middle.filter(E.isTH)[1]]]).size,2);
   assert.equal(new Set(Object.values(s.assign)).size,4);
   assert.ok(E.validSecondFire(s.assign,s.buff,s.anchors));
@@ -36,17 +36,17 @@ for(const s of E.cases()){
 }
 console.log(`${n}/768 valid configuration × random final fire checks passed; second fire unrestricted`);
 
-assert.deepEqual(E.solve('MT','D2',['D1','H2']).assign,{H1:'D',H2:'C',D3:'A',D4:'B'});
+assert.deepEqual(E.solve('MT','D2',['D1','H2']).assign,{H1:'D',H2:'C',D3:'B',D4:'A'});
 const report=E.solve('ST','D3',['H1','D2']);assert.equal(report.assign.D2,'A');assert.equal(report.anchors.A,'D4');
-assert.deepEqual(report.assign,{H1:'C',H2:'D',D1:'B',D2:'A'});
+assert.deepEqual(report.assign,{H1:'C',H2:'B',D1:'D',D2:'A'});
 // Given the two healer destinations reported by the player, the remaining DPS still select by full direction.
 const used=new Set(['C','D']);for(const r of ['D1','D2']){const l=E.order(r).find(l=>!used.has(l)&&report.buff[report.anchors[l]]!==report.buff[r]);assert.equal(l,r==='D1'?'B':'A');used.add(l);}
 for(const r of E.roles)for(const kind of ['pre','mate','brain','wind','fire'])assert.ok(E.cases().some(s=>kind==='pre'?[s.th,s.dps].includes(r):kind==='mate'?[s.anchors.A,s.anchors.C].includes(r):s.middle.includes(r)&&(kind==='brain'||s.buff[r]===kind)));
-console.log('128/128 role-priority direction assignments; all role scenario filters nonempty');
+console.log('128/128 direction-first assignments; all role scenario filters nonempty');
 
 for(const s of E.cases()){assert.ok(E.isTH(s.th));assert.ok(!E.isTH(s.dps));assert.equal(s.buff[s.th],"wind");assert.equal(s.buff[s.dps],"wind");}
 assert.equal(new Set(E.cases().map(s=>s.th+"/"+s.dps)).size,16);
-assert.equal(E.solve("MT","D2",["H1","D1"]).assign.H2,"D");
+assert.equal(E.solve("MT","D2",["H1","D1"]).assign.H2,"A");
 
 const counts={};for(const s of E.cases()){assert.equal(new Set(s.middle.map(r=>s.buff[r])).size,2);assert.equal(new Set(Object.values(s.anchors).map(r=>s.buff[r])).size,2);const k=s.th+"/"+s.dps;counts[k]=(counts[k]||0)+1;}assert.equal(Object.keys(counts).length,16);assert.ok(Object.values(counts).every(n=>n===8));console.log("128/128 mixed inner/outer; 16/16 equally sized opening groups");
 

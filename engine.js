@@ -24,9 +24,12 @@ function solve(th,dps,winds){
   const assign={},used=new Set();
   for(const r of ordered){
     const eligible=order(r).filter(k=>!used.has(k)&&buff[anchors[k]]!==buff[r]);
-    const preferred=eligible.filter(k=>isTH(anchors[k])===isTH(r));
-    const pool=preferred.length?preferred:eligible;
-    const l=pool.find(k=>mt.includes(anchors[k])===mt.includes(r))||pool[0];
+    // Priority: direction, same MT/ST group, then same TH/DD category.
+    const direction=order(r);
+    const sameGroup=k=>mt.includes(anchors[k])===mt.includes(r);
+    const sameRole=k=>isTH(anchors[k])===isTH(r);
+    eligible.sort((a,b)=>direction.indexOf(a)-direction.indexOf(b)||Number(sameGroup(b))-Number(sameGroup(a))||Number(sameRole(b))-Number(sameRole(a)));
+    const l=eligible[0]; // Unique marker direction makes the secondary tie-breakers inactive.
     if(!l)return null;
     assign[r]=l;used.add(l);
   }
