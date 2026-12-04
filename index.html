@@ -1,1 +1,263 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P12S｜熱質學練習室</title><link rel="stylesheet" href="style.css"></head><body><header><div><small>RAID MECHANIC TRAINER / 001</small><h1>熱質學 <span>Ⅰ</span></h1><p>萬魔殿零式 12 層 · 雅典娜 P2 · Papan 五人分攤</p></div><span class="version">V1.0.28</span></header><main><section class="arenaPanel"><div class="top"><div><small>目前階段</small><h2 id="phase">準備就緒</h2></div><div class="clock" id="clock">--</div></div><div class="bar"><div id="progress"></div></div><canvas id="arena" width="720" height="461" tabindex="0" aria-label="機制練習場地"></canvas><div class="legend"><span>● <b class="wind">風</b></span><span>● <b class="fire">火</b></span><span>◎ 預備火</span><span>白框：操控角色</span></div><div class="actions"><button id="start" class="primary">開始練習</button><button id="pause">暫停</button><button id="retry">重試同組</button><button id="next">新情境</button></div><p class="muted controls">WASD / 方向鍵移動 · Space 暫停 · R 重試</p><div class="subpanels"><section><small>PLAYER STATUS</small><h2 id="playerTitle">角色狀態</h2><div id="heat" class="heat"></div><div id="status" class="status">等待開始</div><div id="buffClock" class="muted"></div><div id="distance" class="muted">移動距離 —</div><div id="hint" class="hint">選擇職位後開始，點名由系統隨機決定。</div></section><section><small>RESULT / EVENT LOG</small><h2>機制紀錄</h2><div id="log" aria-live="polite">尚未開始</div></section></div></section><aside><section><small>PARTY LIST</small><h2>隊伍狀態</h2><div id="party"></div><p class="muted">角色可重疊 · 隊伍列表顯示當前有效點名</p></section><section><small>TRAINING SETUP</small><h2>練習設定</h2><label>操控職位<select id="role"></select></label><label>練習模式<select id="mode"><option value="guide">教學模式</option><option value="real">實戰模式</option><option value="demo">自動觀摩</option></select></label><label>時間速度<select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><label class="check"><input id="markers" type="checkbox"> 顯示 3、4 標</label><label class="check"><input id="aoe" type="checkbox"> 顯示機制範圍（選用）</label><label class="check"><input id="teammateWind" type="checkbox" checked> 顯示隊友風特效／標記</label></section></aside></main><footer>非官方練習工具 · 標點採用提供的 MapID 943 數據 · 圖片攻略優先 · 灰機數值作補充；單位換算、場地邊界與初始讀條仍為教學估值。</footer><script src="config.js"></script><script src="engine.js"></script><script src="game.js"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="angulus-version" content="1.5.3">
+ <meta name="theme-color" content="#103b70">
+ <meta name="description" content="Angulus 道具製作小舖｜提供各類客製化委託服務。使用 Gil 計價，歡迎冒險者選購與提出需求。">
+ <title>Angulus｜FF14 道具製作與委託訂購</title>
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="Angulus">
+ <meta property="og:title" content="Angulus｜FF14 道具製作與委託訂購">
+ <meta property="og:description" content="Angulus 道具製作小舖｜提供各類客製化委託服務。使用 Gil 計價，歡迎冒險者選購與提出需求。">
+ <meta name="twitter:card" content="summary">
+ <meta name="twitter:title" content="Angulus｜FF14 道具製作與委託訂購">
+ <meta name="twitter:description" content="Angulus 道具製作小舖｜提供各類客製化委託服務。使用 Gil 計價，歡迎冒險者選購與提出需求。">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4a16a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 8 7-8 11L4 10l8-7Z'/%3E%3Cpath d='M4 10h16M9 3l-2 7 5 11 5-11-2-7'/%3E%3C/svg%3E">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+ <link rel="stylesheet" href="styles.css?v=1.5.3">
+ <script src="config.js?v=1.5.3" defer></script><script src="script.js?v=1.5.3" defer></script>
+</head>
+<body>
+ <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ico-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 7-8 11L4 10l8-7Z"/><path d="M4 10h16M9 3l-2 7 5 11 5-11-2-7"/></symbol><symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></symbol><symbol id="ico-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol><symbol id="ico-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/><path d="m14.7 6.3 3 3"/></symbol><symbol id="ico-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></symbol><symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></symbol><symbol id="ico-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h13.2L22 7H5"/></symbol><symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="ico-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 9h20M12 9v12M12 9S6 8 6 5a2 2 0 0 1 4 0c0 2 2 4 2 4Zm0 0s6-1 6-4a2 2 0 0 0-4 0c0 2-2 4-2 4Z"/></symbol><symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/></symbol><symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ico-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z"/><path d="M5 20c3-5 7-8 12-10"/></symbol></svg>
+ <header class="site-header">
+ <div class="header-inner wrap">
+  <a href="https://rumblack.github.io/Angulus/" class="brand"><svg class="ui-icon brand-mark" aria-hidden="true" focusable="false"><use href="#ico-gem"></use></svg><span><strong id="brand-name">Angulus</strong></span></a>
+  <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">選單</button>
+  <nav id="nav" aria-label="主選單"><a href="https://rumblack.github.io/Angulus/"><svg class="ui-icon nav-icon" aria-hidden="true" focusable="false"><use href="#ico-home"></use></svg>首頁</a><a href="#shop"><svg class="ui-icon nav-icon" aria-hidden="true" focusable="false"><use href="#ico-box"></use></svg>商品一覽</a><a href="#process"><svg class="ui-icon nav-icon" aria-hidden="true" focusable="false"><use href="#ico-list"></use></svg>訂購流程</a><a href="orders.html" class="order-lookup-nav"><svg class="ui-icon nav-icon" aria-hidden="true"><use href="#ico-search"></use></svg>委託查詢</a><a href="#order" class="nav-order"><svg class="ui-icon nav-icon" aria-hidden="true" focusable="false"><use href="#ico-cart"></use></svg>訂購申請 <span id="nav-count">0</span></a>
+ </nav>
+ </div>
+ </header>
+ <main id="home">
+  <section class="shop-location" aria-label="店舖資訊">
+   <div class="wrap shop-location-inner">
+    <div class="shop-location-heading"><small>STORE INFORMATION</small><strong>店舖資訊</strong>
+ </div>
+    <div class="shop-location-detail"><span class="shop-location-label">店舖所在伺服器</span><strong>伊弗利特</strong>
+ </div>
+    <div class="shop-location-detail"><span class="shop-location-label">店主</span><strong>亞德里恩</strong>
+ </div>
+    <div class="shop-location-detail"><span class="shop-location-label">店舖地址</span><strong>薰衣草苗圃 11區48號</strong>
+ </div>
+   </div>
+   
+  </section>
+  <div class="marble-area">
+ <div class="wrap content-grid">
+ <div>
+    <section id="shop" class="section">
+ <div class="section-heading">
+ <div><small>CURATED COLLECTION</small>
+ <h2><svg class="ui-icon heading-icon" aria-hidden="true" focusable="false"><use href="#ico-box"></use></svg>精選商品</h2>
+ </div>
+ </div>
+     <div class="filters" id="filters" role="tablist" aria-label="商品分類">
+ </div>
+     <p id="catalog-notice" class="catalog-notice" role="status" aria-live="polite" hidden>
+ </p>
+     <div class="product-grid" id="products" role="tabpanel" aria-label="常駐商品">
+ </div>
+     <section id="equipment" class="custom-inline" hidden aria-labelledby="equipment-title" role="tabpanel">
+      <div class="custom-inline-heading"><small>EQUIPMENT COMMISSIONS</small>
+ <h3 id="equipment-title"><svg class="ui-icon heading-icon" aria-hidden="true"><use href="#ico-pen"></use></svg>裝備訂製</h3>
+ <p>請依序選擇裝備類型、職業與訂製方式。如需加訂其他職業的主手／副手，請於「補充備註」註明職業與部位，店主將另行確認報價。</p>
+ </div>
+      <div class="equipment-category-step" id="equipment-category-step">
+       <h4 class="equipment-step-title"><span class="equipment-step-number">01</span>選擇裝備大類</h4>
+       <div class="equipment-type-grid" role="group" aria-label="裝備大類型">
+        <button type="button" class="equipment-type-btn" data-equipment-type="戰鬥裝備" aria-pressed="false"><span class="equipment-type-identity"><svg class="ui-icon" aria-hidden="true"><use href="#ico-gem"></use></svg><strong>戰鬥裝備</strong></span><span class="equipment-type-description">防護、治療、近戰攻擊、遠程物理與遠程魔法職業</span></button>
+        <button type="button" class="equipment-type-btn" data-equipment-type="製作採集" aria-pressed="false"><span class="equipment-type-identity"><svg class="ui-icon" aria-hidden="true"><use href="#ico-box"></use></svg><strong>製作採集</strong></span><span class="equipment-type-description">製作職業：刻木、鍛鐵、鑄甲等<br>採集職業：採礦、園藝、捕魚</span></button>
+       </div>
+      </div>
+      <div id="equipment-category-summary" class="equipment-step-summary" hidden>
+       <span class="equipment-summary-label"><span class="equipment-step-number">01</span> 裝備大類：<strong id="equipment-summary-type"></strong></span>
+       <button type="button" class="equipment-edit" id="equipment-edit-type" aria-label="更改裝備大類">更改</button>
+      </div>
+      <div id="equipment-job-step" class="equipment-job-step" hidden>
+       <div class="equipment-step-heading">
+ <h4 class="equipment-step-title"><span class="equipment-step-number">02</span>選擇職業</h4>
+ </div>
+       <p class="equipment-step-hint" id="equipment-job-hint">請選擇一個職業。</p>
+       <div class="equipment-job-groups" id="equipment-job-groups">
+ </div>
+      </div>
+      <div id="equipment-job-summary" class="equipment-step-summary" hidden>
+       <span class="equipment-summary-label"><span class="equipment-step-number">02</span> 職業：<strong id="equipment-summary-job"></strong></span>
+       <button type="button" class="equipment-edit" id="equipment-edit-job" aria-label="更改職業">更改</button>
+      </div>
+      <form id="equipment-form" novalidate hidden>
+       <div class="equipment-step-heading">
+ <h4 class="equipment-step-title"><span class="equipment-step-number">03</span>填寫訂製內容</h4>
+ </div>
+       <div class="equipment-name-field" role="group" aria-labelledby="equipment-name-title">
+        <div class="equipment-name-title" id="equipment-name-title">裝備名稱 <span aria-hidden="true">*</span>
+ </div>
+        <div id="equipment-name-options" class="equipment-name-options" aria-label="裝備名稱選擇">
+ </div>
+        <p class="equipment-name-hint" id="equipment-name-hint">請選擇裝備名稱；選擇「其他」時，請在下方訂製需求中註明品項。</p>
+       </div>
+       <div id="equipment-set-field" class="equipment-set-field" role="group" aria-labelledby="equipment-set-title" hidden>
+        <div class="equipment-name-title" id="equipment-set-title">訂製方式 <span aria-hidden="true">*</span>
+ </div>
+        <div class="equipment-set-options" id="equipment-set-options">
+         <!-- V1.4.07：方案按鈕由 Google「裝備訂製管理」動態產生 -->
+        </div>
+        <p class="equipment-name-hint" id="equipment-set-hint">請選擇整套或散件。</p>
+       </div>
+       <div id="equipment-fixed-purchase" class="equipment-fixed-purchase" hidden>
+        <div><strong id="equipment-fixed-name">固定售價套裝</strong><small id="equipment-fixed-description">依所選方案顯示內容</small><strong id="equipment-fixed-price" class="equipment-fixed-price">0 Gil／套</strong>
+ </div>
+        <button type="button" class="btn btn-primary equipment-fixed-add" id="equipment-fixed-add">加入訂購申請單（0 Gil）</button>
+        <div id="equipment-fixed-quantity" class="product-qty" role="group" aria-label="套裝數量調整" hidden>
+         <button class="product-qty-btn" type="button" id="equipment-fixed-minus" aria-label="減少套裝數量" disabled>−</button>
+         <span class="product-qty-value" id="equipment-fixed-count" aria-live="polite">0</span>
+         <button class="product-qty-btn" type="button" id="equipment-fixed-plus" aria-label="增加套裝數量">＋</button>
+        </div>
+
+       </div>
+       <div id="equipment-quote-fields"> 
+       <label for="equipment-qty">訂製數量 <span>*</span><input id="equipment-qty" type="number" min="1" max="99" step="1" value="1" required></label>
+       <label for="equipment-details">訂製需求 <span>*</span><textarea id="equipment-details" rows="5" maxlength="1800" required placeholder="請填寫裝備等級、品質、特殊要求、希望交期或其他細節"></textarea></label>
+       <p class="custom-help">加入後會顯示在訂購申請單中，狀態為「待報價」。不會立即扣除 Gil。</p>
+       <button type="submit" class="btn btn-primary custom-submit"><svg class="ui-icon btn-icon" aria-hidden="true"><use href="#ico-plus"></use></svg>加入訂購申請單</button>
+       </div>
+       <p class="custom-status" id="equipment-status" role="status" aria-live="polite">
+ </p>
+      </form>
+     </section>
+     <section id="commission" class="custom-inline" hidden aria-labelledby="custom-inline-title">
+      <div class="custom-inline-heading"><small>CUSTOM REQUEST</small>
+ <h3 id="custom-inline-title"><svg class="ui-icon heading-icon" aria-hidden="true"><use href="#ico-pen"></use></svg>客製化委託</h3>
+ <p>請直接填寫需要製作的道具、數量與特殊要求。客製項目由店主另行報價。</p>
+ </div>
+      <form id="custom-form" novalidate>
+       <label for="custom-name">委託名稱<input id="custom-name" name="customName" maxlength="100" placeholder="例如：高級住宅傢俱組合"></label>
+       <label for="custom-detail">製作需求 <span>*</span><textarea id="custom-detail" name="customDetail" rows="6" maxlength="1800" required placeholder="請填寫品項、數量、特殊要求、希望製作期限等"></textarea></label>
+       <p class="custom-help">加入委託後，訂購申請單會顯示「待報價」，不會立即扣除 Gil。</p>
+       <button type="submit" class="btn btn-primary custom-submit" id="add-custom"><svg class="ui-icon btn-icon" aria-hidden="true"><use href="#ico-plus"></use></svg>加入訂購申請單</button>
+       <p class="custom-status" id="custom-status" role="status" aria-live="polite">
+ </p>
+      </form>
+     </section>
+    </section>
+    <section id="process" class="section">
+ <div class="section-heading">
+ <div><small>HOW IT WORKS</small>
+ <h2><svg class="ui-icon heading-icon" aria-hidden="true" focusable="false"><use href="#ico-list"></use></svg>訂購流程</h2>
+ </div>
+ </div>
+ <div class="steps">
+ <div><svg class="ui-icon step-icon" stroke="#A17D4F" stroke-width="1.2" aria-hidden="true" focusable="false"><use href="#ico-box"></use></svg><b>01</b><strong>挑選商品</strong><small>選擇商品與數量</small>
+ </div>
+ <div><svg class="ui-icon step-icon" stroke="#A17D4F" stroke-width="1.2" aria-hidden="true" focusable="false"><use href="#ico-list"></use></svg><b>02</b><strong>送出申請</strong><small>填寫角色與聯絡資訊</small>
+ </div>
+ <div><svg class="ui-icon step-icon" stroke="#A17D4F" stroke-width="1.2" aria-hidden="true" focusable="false"><use href="#ico-check"></use></svg><b>03</b><strong>確認內容</strong><small>由店主回覆交期與價格</small>
+ </div>
+ <div><svg class="ui-icon step-icon" stroke="#A17D4F" stroke-width="1.2" aria-hidden="true" focusable="false"><use href="#ico-gift"></use></svg><b>04</b><strong>製作交付</strong><small>雙方約定遊戲內交付</small>
+ </div>
+ </div>
+ </section>
+    <section class="parchment notes notes-below-process">
+ <div class="notes-head"><svg class="ui-icon heading-icon" aria-hidden="true" focusable="false"><use href="#ico-info"></use></svg>注意事項</div>
+ <p id="shop-notice">本店所有商品皆以 FF14 遊戲內貨幣 Gil 計價。</p>
+ <ul>
+ <li>委託送出後，店主會確認製作時間，並與你約定交付方式與時段。</li>
+ <li>客製委託將依需求另行報價。</li>
+ <li>部分商品價格可能隨製作材料的市場行情波動而調整，實際售價以店主確認委託時的報價為準。</li>
+ <li>請勿在備註中輸入密碼或私密資料。</li>
+ </ul><a id="contact-link" hidden target="_blank" rel="noopener noreferrer">聯絡店主</a>
+ </section>
+  </div>
+  <aside class="right-column">
+ <section id="order" class="parchment order-panel">
+ <div class="pin">
+ </div>
+ <div class="order-header"><small>ORDER REQUEST</small>
+ <h2><svg class="ui-icon heading-icon" aria-hidden="true" focusable="false"><use href="#ico-cart"></use></svg>訂購申請單</h2>
+ <p>請確認你選購的商品及需求</p>
+ </div>
+    <div id="cart-items" class="cart-items">
+ <div class="empty-cart"><svg class="empty-illustration" viewBox="0 0 64 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8h36a5 5 0 0 1 0 10H14"/><path d="M14 8a5 5 0 0 0 0 10h4v22a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V18"/><path d="M26 26h18M26 32h12"/><path d="m48 34 8-8 3 3-8 8-4 1 1-4Z"/></svg>
+ <p>尚未選擇商品</p><small>請先挑選商品<br>並將需要的項目加入委託。</small>
+ </div>
+ </div>
+    <div class="total"><span>委託小計</span><strong id="cart-total">0 Gil</strong>
+ </div>
+ <p class="quote-note" id="quote-note" hidden>＊含客製委託項目，最終金額需等待店主報價。</p>
+    <form id="checkout-form" novalidate><label class="hp-field" aria-hidden="true">請勿填寫<input name="website" tabindex="-1" autocomplete="off"></label>
+ <h3><svg class="ui-icon form-icon" aria-hidden="true" focusable="false"><use href="#ico-user"></use></svg>訂購人資訊</h3><label>角色名稱 <span>*</span><input required name="character" maxlength="60" placeholder="遊戲內角色名稱"></label><label>所屬伺服器 <span>*</span><select required name="server" aria-label="所屬伺服器"><option value="" disabled selected>請選擇伺服器</option><option value="伊弗利特">伊弗利特</option><option value="迦樓羅">迦樓羅</option><option value="利維坦">利維坦</option><option value="鳳凰">鳳凰</option><option value="奧汀">奧汀</option><option value="巴哈姆特">巴哈姆特</option><option value="泰坦">泰坦</option></select></label><label>聯絡方式 <span>*</span><input required name="contact" maxlength="120" placeholder="Discord ID 或電子郵件"></label><label class="remember-customer"><input type="checkbox" name="rememberCustomer" id="remember-customer"><span>記住我的資料（僅儲存在這部裝置）</span></label><label>希望交貨日期 <input type="date" name="deliveryDate"></label><label>方便交易時段 <input name="deliveryTime" maxlength="100" placeholder="例如：週末 20:00 後"></label><label>補充備註 <textarea name="notes" rows="3" maxlength="1200" placeholder="交付地點、特別需求等"></textarea><span class="delivery-note" role="note">若未特別指定交付地點，將預設於本店交付（薰衣草苗圃 11區48號）。</span></label><label class="agree"><input type="checkbox" required name="accept"><span>已閱讀注意事項，了解送單後需等待店主確認，且不會有寶箱怪偷走客人的Gil。</span></label><button class="btn submit-btn" id="submit-order" type="submit" disabled>請先選擇商品</button>
+ <p id="form-status" class="form-status" role="status" aria-live="polite">
+ </p>
+ <p class="receipt-message" id="receipt-message" hidden>
+ </p>
+ <div id="lookup-confirmation" class="lookup-confirmation" hidden><strong>委託查詢碼（請妥善保管）</strong>
+ <div class="lookup-confirmation-code"><code id="lookup-secret"></code><button type="button" id="copy-lookup-code" class="lookup-copy">複製查詢碼</button>
+ </div>
+ <p>日後可前往 <a href="orders.html">委託查詢頁</a>，以登記時的角色名稱與這組查詢碼，查閱委託收據與製作進度。</p>
+ </div>
+ <div id="pending-actions" class="pending-actions" hidden><button id="check-pending" type="button" class="btn btn-light">核對上一份委託</button><button id="clear-pending" type="button" class="btn btn-light">確認後清除待核對紀錄</button>
+ </div>
+ </form>
+   </section>
+ </aside>
+  </div>
+ </div>
+ </main>
+ <div class="mobile-order-bar" id="mobile-order-bar" hidden><span class="mobile-order-summary"><strong id="mobile-order-count">已選 0 項</strong><span id="mobile-order-total">0 Gil</span></span><a href="#order" id="mobile-order-link" class="mobile-order-link">前往申請單 <span aria-hidden="true">→</span></a>
+ </div>
+ <footer>
+ <div class="wrap footer-inner">
+ <div class="footer-brand"><svg class="ui-icon footer-gem" aria-hidden="true"><use href="#ico-gem"></use></svg><strong id="footer-name">Angulus</strong>
+ </div>
+ <p class="footer-address">伊弗利特・薰衣草苗圃 11區48號</p><small>獨立玩家製作小舖 · 非遊戲官方網站 · <span class="release-version">v1.5.3</span></small>
+ </div>
+ </footer>
+<dialog id="order-confirm-dialog" class="order-confirm-dialog" aria-labelledby="order-confirm-title">
+ <div class="confirm-paper">
+ <div class="order-header"><small>FINAL REVIEW</small>
+ <h2 id="order-confirm-title">確認訂購申請單</h2>
+ <p>請再次核對品項與聯絡資料，確認後才會正式送出。</p>
+ </div>
+ <div id="order-confirm-details" class="confirm-details">
+ </div>
+ <section id="order-dialog-progress" class="order-dialog-progress" hidden aria-live="polite" aria-atomic="true">
+  <div class="order-dialog-stage-kicker" id="order-dialog-kicker">ORDER PROCESSING</div>
+  <div class="order-dialog-stage-symbol" id="order-dialog-symbol" aria-hidden="true">✦</div>
+  <h3 id="order-dialog-stage-title">店主正在登記委託</h3>
+  <p class="order-dialog-stage-text" id="order-dialog-stage-text"></p>
+  <div class="order-dialog-steps" id="order-dialog-steps" aria-label="委託處理狀態">
+   <div class="order-dialog-step" id="order-dialog-step-1"><span class="step-icon" aria-hidden="true"></span><span class="step-label">遞交訂購申請單</span></div>
+   <div class="order-dialog-step" id="order-dialog-step-2"><span class="step-icon" aria-hidden="true"></span><span class="step-label">核對工坊收件紀錄</span></div>
+   <div class="order-dialog-step" id="order-dialog-step-3"><span class="step-icon" aria-hidden="true"></span><span class="step-label">準備委託憑證</span></div>
+  </div>
+  <div class="order-dialog-wait" id="order-dialog-wait" hidden>
+   <div class="order-dialog-flow" aria-hidden="true"></div>
+   <p>墨水還沒乾呢——約需 10～20 秒，請在店裡稍候片刻，先別關上這一頁。</p>
+  </div>
+  <div class="order-dialog-summary" id="order-dialog-summary" hidden>✓ 已遞交・已核對・憑證已備妥</div>
+  <section id="order-dialog-record" class="order-dialog-record" hidden>
+   <div class="order-dialog-voucher-head" id="order-dialog-voucher-head" hidden><span>委託憑證</span><span>✦ ANGULUS</span></div>
+   <label id="order-dialog-id-label">委託編號</label>
+   <div class="order-dialog-record-value"><strong id="order-dialog-id"></strong><button type="button" class="btn btn-light" id="order-dialog-copy-id">⧉ 複製</button></div>
+   <div id="order-dialog-code-wrap" hidden><label>委託查詢碼（請妥善保管）</label>
+    <div class="order-dialog-record-value"><code id="order-dialog-code"></code><button type="button" class="btn btn-light" id="order-dialog-copy-code">⧉ 複製</button></div>
+    <p class="order-dialog-small">查詢時需輸入登記的角色名稱與查詢碼。</p>
+   </div>
+  </section>
+  <div class="order-dialog-result-actions" id="order-dialog-result-actions" hidden>
+   <button type="button" class="btn btn-light" id="order-dialog-check-again" hidden>重新核對收件紀錄</button>
+   <a class="btn submit-btn" id="order-dialog-lookup-link" href="orders.html" hidden>前往委託查詢</a>
+   <button type="button" class="btn btn-light" id="order-dialog-done">關閉視窗</button>
+   <p class="order-dialog-close-note" id="order-dialog-close-note" hidden></p>
+  </div>
+ </section>
+ <div class="confirm-actions" id="order-dialog-review-actions"><button type="button" class="btn btn-light" id="confirm-back">返回修改</button><button type="button" class="btn submit-btn" id="confirm-send">確認送出</button>
+ </div>
+ </div>
+ </dialog>
+<iframe id="angulus-submit-frame" name="angulus-submit-frame" title="委託送出背景框架" hidden>
+ </iframe>
+</body>
+</html>
